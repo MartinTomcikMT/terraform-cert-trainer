@@ -1,34 +1,38 @@
-# Terraform Cert Trainer 1.0.1 — English edition
-Unofficial study MVP for HashiCorp Terraform Associate (004), Terraform 1.12.
+# Terraform Cert Trainer 1.0.4 — Fundamentals & Workflow Expansion
 
-## Changes in 1.0.1
-- English-only interface, lessons, answer explanations, feedback, settings and documentation.
-- English date formatting and page/manifest language metadata.
-- Updated service worker cache version. No changes to question IDs, level IDs, scoring, or the progress schema.
+Unofficial English-only study tool for Terraform Associate (004), Terraform 1.12. All quiz answers use selection or ordering controls; no typed answers are graded.
 
-## Running locally or on GitHub Pages
-Extract the ZIP into your repository root and upload all files. Select Settings → Pages → Deploy from a branch → main → / (root). For local use, run `python3 -m http.server 8000` in the extracted directory and open http://localhost:8000. Do not use file://. No backend or cloud deployment is required.
+## Release highlights
+- 851 active questions, 185 concepts, 48 levels, 37 objectives, 8 domains. Adds 200 original intermediate/advanced questions across objectives 1a–3g and expands all 70 concept explanations in those objectives.
+- 533 single choice, 132 multiple answer, 185 true/false, 1 ordering. Every new question offers four or five options. Each objective in the first three domains has 32–35 active questions; later domains retain their 1.0.3 question pools (17–18 each).
+- 370 theory, 325 scenario, 72 HCL, 69 CLI and 15 plan-analysis questions. These are focus categories, not additional input mechanisms. Code examples are static exercises.
+- All graded answers use radio buttons, checkboxes, or ordering arrows. Unknown formats, including legacy fill/text, are explicitly rejected. Check answer remains disabled until the required number of choices has been selected. Multiple-answer controls display the selection count and prevent over-selection. Correct and incorrectly selected choices are highlighted after submission. Practice length uses a dropdown (5, 10, 15, 20, 30, 50, 100, or all available).
+- Corrected three remaining Slovak provider explanation strings. Preserved all 651 active question IDs, answers, option sets/order, concepts and objectives from 1.0.3; all 407 retired question mappings and 48 level IDs remain unchanged.
+- Selection and mastery logic remain consistent with 1.0.3. No change to IndexedDB database name, object store or backup schema.
 
-## Updating from 1.0
-1. Export your progress using Backup → Export JSON before updating.
-2. Replace all application files in the existing repository, keeping the same web origin. The IndexedDB name `tf-cert-trainer`, store `progress`, key `current`, schema and all IDs remain unchanged.
-3. Commit the files and allow GitHub Pages to deploy. Reload with Ctrl+F5. If necessary, close other application tabs and reopen the page online to allow the new service worker to activate.
-4. Verify your progress. If you changed the origin or lost local data, import your exported backup. Import replaces progress; it does not replace study content. Reset progress preserves study content; resetting the local database also clears the offline cache.
+## Update on GitHub Pages
+1. In your existing version, choose **Backup → Export JSON** and save the backup.
+2. Extract this ZIP. Upload all release files to the same repository root and publishing branch, including `index.html`, `sw.js`, `app-1.0.4.js`, `engine-1.0.4.js`, `content-1.0.4.json`, `style-1.0.4.css`, the unversioned compatibility copies and manifest/icons. Do not mix files from different releases. Old versioned files may remain but the current shell does not use them.
+3. Commit; check that GitHub Pages deployment has completed successfully. Stay on the same origin and repository path.
+4. Open online and check the header reads **v1.0.4**. Close other app tabs and press Ctrl+F5 if necessary. If an update banner appears, click Reload after completing your round.
+5. If you see v1.0.1 or a typed question, you are not running the current quiz renderer. First confirm that GitHub Pages actually deployed the new files. On versions with it, use **Backup → Refresh app (keep progress)**. Otherwise open browser DevTools (F12), Application → Service Workers → Unregister the worker for this app. Reload online with Ctrl+F5. Do not use Clear site data or delete IndexedDB unless intentionally resetting progress. If you need to delete a cache manually, delete only this app's Cache Storage entries, not IndexedDB. Export before updating.
+6. Check your history and completed levels. If necessary use Backup → Import JSON (which replaces progress). New-version backups are not guaranteed compatible with older releases.
 
-## Features
-- 8 domains, 37 objectives, 37 lesson levels and 11 review levels, 185 concepts and 601 exercises including variants.
-- 15 questions per level, 12/15 passing threshold, explanations, mistake review, sequential unlocking and history.
-- Unrestricted practice with domain, objective, type, difficulty and incorrect-answer filters. If fewer questions are available than requested, the available unique questions are used.
-- Single choice, multiple answer, true/false, exact fill-in and ordering. Fill-in compares exact text after whitespace normalization; synonyms are not recognized.
-- IndexedDB, JSON backup/import, PWA manifest and offline caching after successful initial loading. Offline support depends on the browser; external documentation requires internet access.
-- Consolidated concepts require correct latest answers to at least two distinct questions and no currently incorrect answers. This is not proof of long-term retention.
+## Local installation
+Serve the extracted directory via HTTP, for example `python3 -m http.server 8000`, and open `http://localhost:8000`. Do not open index.html via file://. GitHub Pages can serve all files directly. No paid backend or cloud deployment is required. Offline use requires successful service worker installation online. Documentation links require internet access.
 
-## Sources
+## Learning and data
+Learning Path: read the concept explanations, then complete a 15-question round; 12/15 unlocks the next level. Practice is available regardless of unlocked levels; a filtered pool can produce fewer questions than the selected count. Review and retry mistakes after a round. Consolidation requires latest correct foundational and application evidence, not repeated variants alone. Content is separate from IndexedDB (`tf-cert-trainer`, store `progress`, key `current`, schema 1). Existing progress is compatible at schema and ID level, but browser migration needs live testing.
+
+## Testing
+Run `node tests/engine.test.mjs` (Node 22+). The structural and logic tests passed; the browser smoke test is included for further testing, but browser navigation was blocked in the authoring environment. See TEST-REPORT.md. The new questions are manually authored training material aligned to the official objectives, not actual exam items. No complete individual source audit, Terraform CLI execution, or browser/service-worker end-to-end verification is claimed.
+
+## Primary sources
 - https://developer.hashicorp.com/certifications/terraform-associate
 - https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004
+- https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-questions-004
 - https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-study-004
+Each question has a documentation reference, which may be topical rather than a precise supporting paragraph.
 
-Questions are original practice variants, not exam dumps. Documentation links are topical and have not been individually verified for every question. HCL examples are illustrative snippets, not actual Terraform CLI execution results.
-
-## Verification and limitations
-Version 1.0.1: JavaScript syntax, JSON parsing, unchanged question answers and IDs, unchanged level/concept IDs and storage identifiers, and absence of Slovak accented characters in application text checked. Browser interactions, IndexedDB persistence and service worker activation have not been tested end-to-end for this release. No full technical audit of the question bank has been performed. Adaptive review, daily tasks, achievements, exam simulation, dedicated CLI/HCL trainers and labs remain planned for future releases.
+## Roadmap
+Next: 1.0.5 HCL & Modules Expansion; 1.0.6 State & Maintenance Expansion; 1.0.7 HCP Terraform Expansion; 1.0.8 Complete Content Audit; 1.0.9 Learning Engine Stabilization. Adaptive Learning (1.1) and Exam Simulator (1.2) are not implemented yet.

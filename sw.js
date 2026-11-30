@@ -1,1 +1,21 @@
-const CACHE='tct-v1.0.1-en';const ASSETS=['./','./index.html','./style.css','./app.js','./content.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('tct-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;const url=new URL(e.request.url);if(!ASSETS.some(a=>new URL(a,self.registration.scope).href===url.href)&&e.request.mode!=='navigate')return;e.respondWith(caches.open(CACHE).then(async c=>{try{let r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}catch(err){let hit=await c.match(e.request);if(hit)return hit;if(e.request.mode==='navigate')return c.match('./index.html');throw err}}))});
+const VERSION='1.0.4';
+const PREFIX='tct-'+encodeURIComponent(self.registration.scope)+'-';
+const CACHE=PREFIX+VERSION;
+const LEGACY=new Set(['tct-v1.0.0','tct-v1.0','tct-v1.0.1-en','tct-v1.0.2-en']);
+const ASSETS=['./index.html','./style-1.0.4.css','./app-1.0.4.js','./engine-1.0.4.js','./content-1.0.4.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const absolute=path=>new URL(path,self.registration.scope).href;
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const c=await caches.open(CACHE);await c.addAll(ASSETS.map(a=>new Request(absolute(a),{cache:'reload'})));
+ const shell=await c.match(absolute('./index.html'));const content=await c.match(absolute('./content-1.0.4.json'));
+ if(!shell||!(await shell.text()).includes('app-1.0.4.js')||!content||(await content.json()).version!==VERSION){await caches.delete(CACHE);throw Error('Incomplete release');}
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if((key.startsWith(PREFIX)||LEGACY.has(key))&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
+self.addEventListener('fetch',event=>{
+ const req=event.request,url=new URL(req.url);if(req.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;
+ if(req.mode==='navigate'){
+  event.respondWith((async()=>{const c=await caches.open(CACHE);try{const response=await fetch(req,{cache:'no-cache'});if(response.ok){const html=await response.clone().text();if(html.includes('app-1.0.4.js'))await c.put(absolute('./index.html'),response.clone());return response;}return response;}catch(e){return (await c.match(absolute('./index.html')))||Response.error();}})());return;
+ }
+ if(!ASSETS.some(a=>absolute(a)===url.href))return;
+ event.respondWith((async()=>{const c=await caches.open(CACHE);const hit=await c.match(req);if(hit)return hit;const response=await fetch(req,{cache:'no-cache'});if(response.ok)await c.put(req,response.clone());return response;})());
+});
